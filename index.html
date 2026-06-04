@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Know Your Political Party - India Analytics Portal</title>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon"><i class="fa-solid fa-landmark"></i></div>
+                <div class="logo-text">IndiaKYP</div>
+            </div>
+            
+            <nav class="nav-links">
+                <li class="nav-item active" data-tab="dashboard">
+                    <button><i class="fa-solid fa-map-location-dot"></i> Interactive Map</button>
+                </li>
+                <li class="nav-item" data-tab="states">
+                    <button><i class="fa-solid fa-list-check"></i> State Directory</button>
+                </li>
+                <li class="nav-item" data-tab="parties">
+                    <button><i class="fa-solid fa-users-rectangle"></i> National Parties</button>
+                </li>
+                <li class="nav-item" data-tab="comparison">
+                    <button><i class="fa-solid fa-scale-balanced"></i> Performance Compare</button>
+                </li>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="themeToggleBtn" class="theme-toggle-btn">
+                    <i class="fa-solid fa-sun"></i> <span>Light Mode</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="main-workspace">
+            <header class="app-header">
+                <div class="header-title">
+                    <h1 id="headerTitleText">Interactive Analytics Dashboard</h1>
+                    <p id="headerSubtitleText">Real-time state metrics, MPLADS work completion, and NCRB crime index</p>
+                </div>
+                
+                <!-- Search bar (active in States directory) -->
+                <div class="search-bar" id="searchContainer" style="display: none;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="stateSearchInput" placeholder="Search state or union territory...">
+                </div>
+            </header>
+            
+            <div class="content-container">
+                <!-- 1. Interactive Map Dashboard Tab -->
+                <section class="tab-section active" id="tab-dashboard">
+                    <div class="overview-grid">
+                        <!-- Interactive India Map Card -->
+                        <div class="map-card">
+                            <div class="map-header">
+                                <h3>India Governance Map</h3>
+                                <div class="map-legend">
+                                    <div class="legend-item"><span class="legend-color" style="background-color: var(--color-bjp);"></span>BJP</div>
+                                    <div class="legend-item"><span class="legend-color" style="background-color: var(--color-inc);"></span>INC</div>
+                                    <div class="legend-item"><span class="legend-color" style="background-color: var(--color-aap);"></span>AAP</div>
+                                    <div class="legend-item"><span class="legend-color" style="background-color: var(--color-cpm);"></span>CPM</div>
+                                    <div class="legend-item"><span class="legend-color" style="background-color: var(--color-npp);"></span>NPP</div>
+                                    <div class="legend-item"><span class="legend-color" style="background-color: var(--color-other);"></span>Regional/Others</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Dynamic Party Filter Buttons -->
+                            <div class="party-filter-buttons" id="partyFilterButtons">
+                                <button class="party-btn active" data-party="all">All Parties</button>
+                                <button class="party-btn" data-party="BJP" style="--party-color: var(--color-bjp)">BJP</button>
+                                <button class="party-btn" data-party="INC" style="--party-color: var(--color-inc)">INC</button>
+                                <button class="party-btn" data-party="AAP" style="--party-color: var(--color-aap)">AAP</button>
+                                <button class="party-btn" data-party="NPP" style="--party-color: var(--color-npp)">NPP</button>
+                            </div>
+                            <div class="svg-map-container" id="indiaMapContainer">
+                                <!-- Dynamic SVG map loaded from india-map.js -->
+                            </div>
+                            <div class="map-tooltip" id="mapTooltip">Andaman and Nicobar Islands</div>
+                        </div>
+                        
+                        <!-- State Performance Details Panel -->
+                        <div class="state-details-panel" id="stateDetailsPanel">
+                            <div class="panel-placeholder" id="panelPlaceholder">
+                                <i class="fa-solid fa-arrow-pointer"></i>
+                                <h4>Select a State on the Map</h4>
+                                <p>Click any state or union territory to view its political ruling alignment, MPLADS project completions, and regional crime rate statistics.</p>
+                            </div>
+                            <div class="panel-content" id="panelContent" style="display: none;">
+                                <div class="state-header">
+                                    <h2 id="selectedStateName">Karnataka</h2>
+                                    <div class="state-meta">
+                                        <span class="state-party-badge" id="selectedStatePartyBadge">BJP</span>
+                                        <span class="state-governor" id="selectedStateCM">Chief Minister: <strong>Mohan Yadav</strong></span>
+                                    </div>
+                                </div>
+                                
+                                <!-- MPLADS metrics -->
+                                <h4 style="margin-bottom: 0.75rem;"><i class="fa-solid fa-circle-info" style="color: var(--color-primary); margin-right: 0.5rem;"></i> MPLADS Funding & Work completion</h4>
+                                <div class="metric-row">
+                                    <div class="metric-card">
+                                        <span class="metric-label">Allocated Fund</span>
+                                        <span class="metric-value" id="mpladsAllocated">₹170.0 Cr</span>
+                                        <span class="metric-footer">Released: <span id="mpladsReleased">₹148.0 Cr</span></span>
+                                    </div>
+                                    <div class="metric-card">
+                                        <span class="metric-label">Projects Completed</span>
+                                        <span class="metric-value" id="mpladsCompleted">6,210</span>
+                                        <span class="metric-footer">Sanctioned: <span id="mpladsSanctioned">6,850</span></span>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-container">
+                                    <div class="progress-header">
+                                        <span>Work Completion Efficiency</span>
+                                        <strong id="mpladsCompletionPercent">89%</strong>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div class="progress-bar-fill" id="mpladsProgressBar" style="background-color: var(--color-success); width: 89%;"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-container" style="margin-bottom: 2rem;">
+                                    <div class="progress-header">
+                                        <span>Fund Utilization Ratio</span>
+                                        <strong id="mpladsUtilizationPercent">91%</strong>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div class="progress-bar-fill" id="mpladsUtilizationBar" style="background-color: var(--color-primary); width: 91%;"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Crime metrics -->
+                                <h4 style="margin-bottom: 0.75rem;"><i class="fa-solid fa-shield-halved" style="color: var(--color-danger); margin-right: 0.5rem;"></i> NCRB Crime Index Statistics</h4>
+                                <div class="metric-row">
+                                    <div class="metric-card">
+                                        <span class="metric-label">Crime Rate (per lakh)</span>
+                                        <span class="metric-value" id="crimeRate">510.8</span>
+                                        <span class="metric-footer">National Average: 448.3</span>
+                                    </div>
+                                    <div class="metric-card">
+                                        <span class="metric-label">Safety Score</span>
+                                        <span class="metric-value" id="safetyRating">64%</span>
+                                        <span class="metric-footer">Relative safety rating</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="metric-row">
+                                    <div class="metric-card" style="grid-column: span 2;">
+                                        <span class="metric-label">Key Crime Categories (Annual Counts)</span>
+                                        <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.9rem;">
+                                            <span><i class="fa-solid fa-triangle-exclamation" style="color: var(--color-danger); margin-right: 0.25rem;"></i> Violent Crimes: <strong id="violentCrimes">25,480</strong></span>
+                                            <span><i class="fa-solid fa-laptop-code" style="color: var(--color-warning); margin-right: 0.25rem;"></i> Cyber Crimes: <strong id="cyberCrimes">5,480</strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 2. State Directory Tab -->
+                <section class="tab-section" id="tab-states">
+                    <div class="filter-controls">
+                        <select class="filter-select" id="partyFilter">
+                            <option value="all">All Governing Parties</option>
+                            <option value="BJP">BJP Governed</option>
+                            <option value="INC">INC Governed</option>
+                            <option value="AAP">AAP Governed</option>
+                            <option value="NPP">NPP Governed</option>
+                        </select>
+                        <select class="filter-select" id="allianceFilter">
+                            <option value="all">All Alliances</option>
+                            <option value="NDA">NDA (National Democratic Alliance)</option>
+                            <option value="INDIA">INDIA Alliance</option>
+                        </select>
+                        <select class="filter-select" id="sortFilter">
+                            <option value="name">Sort by Name</option>
+                            <option value="completion">Sort by Project Completion Rate</option>
+                            <option value="crime">Sort by Crime Rate (Low to High)</option>
+                            <option value="population">Sort by Population</option>
+                        </select>
+                    </div>
+                    <div class="states-card-grid" id="statesCardGrid">
+                        <!-- Dynamic State Cards -->
+                    </div>
+                </section>
+                
+                <!-- 3. National Parties Tab -->
+                <section class="tab-section" id="tab-parties">
+                    <div class="parties-grid" id="partiesGrid">
+                        <!-- Dynamic Party Profile Cards -->
+                    </div>
+                </section>
+                
+                <!-- 4. Performance Comparison Tab -->
+                <section class="tab-section" id="tab-comparison">
+                    <div class="comparison-container">
+                        <!-- Dropdowns -->
+                        <div class="comparison-selection-bar">
+                            <div class="comparison-select-box">
+                                <label for="compareStateA">Select State A</label>
+                                <select id="compareStateA">
+                                    <!-- States option list loaded dynamically -->
+                                </select>
+                            </div>
+                            <div class="comparison-vs-badge">VS</div>
+                            <div class="comparison-select-box">
+                                <label for="compareStateB">Select State B</label>
+                                <select id="compareStateB">
+                                    <!-- States option list loaded dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Side by Side Metrics -->
+                        <div class="comparison-results-grid">
+                            <!-- State A Details -->
+                            <div class="comparison-column">
+                                <div class="comparison-card" id="compareCardA">
+                                    <div class="comparison-card-party-stripe" id="compareStripeA"></div>
+                                    <span class="state-party-badge" id="compareBadgeA" style="float: right;">BJP</span>
+                                    <h2 class="comparison-title" id="compareNameA">State Name A</h2>
+                                    <p id="compareCMA" style="color: var(--text-secondary); font-size: 0.9rem;">Chief Minister: Yogi Adityanath</p>
+                                    
+                                    <div class="comparison-metric-list" id="compareMetricsA">
+                                        <!-- Dynamic Metric rows -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- State B Details -->
+                            <div class="comparison-column">
+                                <div class="comparison-card" id="compareCardB">
+                                    <div class="comparison-card-party-stripe" id="compareStripeB"></div>
+                                    <span class="state-party-badge" id="compareBadgeB" style="float: right;">INC</span>
+                                    <h2 class="comparison-title" id="compareNameB">State Name B</h2>
+                                    <p id="compareCMB" style="color: var(--text-secondary); font-size: 0.9rem;">Chief Minister: Siddaramaiah</p>
+                                    
+                                    <div class="comparison-metric-list" id="compareMetricsB">
+                                        <!-- Dynamic Metric rows -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Dual Comparison Charts -->
+                        <div class="comparison-charts-card">
+                            <h3>Performance Visual Comparison</h3>
+                            <div class="comparison-charts-row">
+                                <div>
+                                    <h4 style="text-align: center; margin-bottom: 0.5rem; color: var(--text-secondary);">MPLADS Works Completed vs Sanctioned</h4>
+                                    <div class="chart-wrapper">
+                                        <canvas id="compareWorksChart"></canvas>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 style="text-align: center; margin-bottom: 0.5rem; color: var(--text-secondary);">NCRB Crime Index per Lakh Population</h4>
+                                    <div class="chart-wrapper">
+                                        <canvas id="compareCrimeChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Load Local Modules and Logic -->
+    <script src="india-map.js?v=3"></script>
+    <script src="data.js?v=3"></script>
+    <script src="app.js?v=3"></script>
+</body>
+</html>
